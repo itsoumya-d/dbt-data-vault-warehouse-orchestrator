@@ -15,6 +15,16 @@ from data_vault_runtime.contracts import (
     enforce_contract_from_json,
     enforce_data_contract,
 )
+from data_vault_runtime.devops_pipeline import (
+    DevOpsPipelineError,
+    DevOpsPipelinePolicy,
+    DevOpsPipelineSpec,
+    DevOpsValidationReport,
+    DevOpsViolation,
+    run_devops_pipeline_benchmark,
+    validate_devops_manifest,
+    validate_devops_pipeline,
+)
 
 __version__ = "0.1.0"
 
@@ -31,5 +41,13 @@ __all__ = [
     "SuiteReport",
     "enforce_contract_from_json",
     "enforce_data_contract",
+    "DevOpsPipelineError",
+    "DevOpsPipelinePolicy",
+    "DevOpsPipelineSpec",
+    "DevOpsValidationReport",
+    "DevOpsViolation",
+    "run_devops_pipeline_benchmark",
+    "validate_devops_manifest",
+    "validate_devops_pipeline",
     "__version__",
 ]
