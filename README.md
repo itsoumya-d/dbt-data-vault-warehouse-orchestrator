@@ -26,3 +26,17 @@ Measured with `python3 -c "from data_vault_runtime import ColumnContract, DataCo
 
 ### Limits
 - Validates in-memory Python record batches and local JSON arrays against declared Python types rather than compiling remote Databricks Unity Catalog or Azure Purview contract specs.
+
+## Cloud Data-Platform DevOps Pipeline Validator (`data_vault_runtime.devops_pipeline`)
+
+After this, platform engineers can validate GCP/AWS/Azure data-pipeline DevOps manifests across remote Terraform state locking, pinned `@sha256` container digests, least-privilege service account roles, private VPC/SDN isolation, CMEK encryption, dbt test status, freshness SLA lag, and rollback tagging with one command:
+
+```bash
+python3 -m data_vault_runtime.devops_pipeline --eval
+pytest -v tests/test_devops_pipeline.py
+```
+
+Measured on the 7-case unsafe-pipeline suite (`run_devops_pipeline_benchmark`): unguarded baseline blocks **`0 / 7`** -> `validate_devops_pipeline` blocks **`7 / 7`** with actionable `next_step` errors and CI-safe exit codes (`0` approve, `1` block, `2` usage; `7 / 7` pytest tests passing).
+
+### Validator Limits
+- Evaluates declarative JSON manifests and optional injected `freshness_probe` callbacks locally without calling live GCP/AWS/Azure IAM, KMS, or BigQuery APIs.
