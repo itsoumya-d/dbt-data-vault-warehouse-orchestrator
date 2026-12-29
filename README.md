@@ -40,3 +40,29 @@ Measured on the 7-case unsafe-pipeline suite (`run_devops_pipeline_benchmark`): 
 
 ### Validator Limits
 - Evaluates declarative JSON manifests and optional injected `freshness_probe` callbacks locally without calling live GCP/AWS/Azure IAM, KMS, or BigQuery APIs.
+
+## Verify-and-Repair Loop (`data_vault_runtime.verify_repair`)
+
+After this, warehouse engineers can score staged Data Vault 2.0 bundles (hubs, links, satellites) against a data-driven rubric (`data_vault_runtime/rubric.json`), mechanically repair deterministic defects in at most 3 rounds with a JSONL ledger, and report non-mechanical faults for human review with one command:
+
+```bash
+python3 -m data_vault_runtime.verify_repair --eval
+python3 -m data_vault_runtime.verify_repair --input bundle.json --output fixed.json --ledger repair.jsonl
+```
+
+### Rubric (`data_vault_runtime/rubric.json`, pass >= 85, max 3 rounds)
+
+| Check ID | Weight | Threshold | Kind | Repair rule |
+| --- | ---: | ---: | --- | --- |
+| `schema_fields` | 20 | 1.0 | `mechanical` | Trim whitespace, normalize `hk_parents`, backfill missing `rec_src`/`load_dts` |
+| `hash_keys_valid` | 25 | 1.0 | `mechanical` | Recompute `hk_hub`, `hk_link`, and `hash_diff` via `data_vault_runtime.hashing` |
+| `timestamps_iso_utc` | 15 | 1.0 | `mechanical` | Normalize parseable `load_dts` to ISO-8601 UTC (`Z`); unparseable goes to `human_report` |
+| `no_duplicate_keys` | 15 | 1.0 | `mechanical` | Deduplicate exact duplicate `hk_hub`, `hk_link`, `(hk_parent, hash_diff)` rows |
+| `referential_integrity` | 25 | 1.0 | `human` | Orphans are reported with IDs and never guessed or deleted |
+
+### Measured Before / After
+
+`python3 -m data_vault_runtime.verify_repair --eval` (`n_entities=100`, `301` rows in):
+- Before: score **`77.18 / 100`** (`passed: false`)
+- After: score **`100.0 / 100`** (`passed: true`, `rounds: 2`, `rows_in: 301`, `rows_out: 300`, `rows_rejected: 1`, `rows_conserved: true`, `elapsed_ms: 4.449`)
+- Limits: operates on local JSON bundles in memory; does not mutate live Snowflake/BigQuery tables or resolve orphan foreign keys.
