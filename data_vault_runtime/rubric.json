@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "pass_score": 85,
+  "max_rounds": 3,
+  "checks": [
+    {
+      "id": "schema_fields",
+      "weight": 20,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "Required string fields are present and trimmed; missing rec_src/load_dts backfill from bundle defaults."
+    },
+    {
+      "id": "hash_keys_valid",
+      "weight": 25,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "hk_hub, hk_link, and hash_diff match deterministic SHA-256 outputs from data_vault_runtime.hashing."
+    },
+    {
+      "id": "timestamps_iso_utc",
+      "weight": 15,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "load_dts uses ISO-8601 UTC format (YYYY-MM-DDTHH:MM:SSZ); unparseable timestamps are reported for a human."
+    },
+    {
+      "id": "no_duplicate_keys",
+      "weight": 15,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "No duplicate hk_hub, hk_link, or (hk_parent, hash_diff) records within the staged bundle."
+    },
+    {
+      "id": "referential_integrity",
+      "weight": 25,
+      "threshold": 1.0,
+      "kind": "human",
+      "description": "Every link parent and satellite parent references an existing hk_hub; orphans are never guessed or deleted."
+    }
+  ]
+}

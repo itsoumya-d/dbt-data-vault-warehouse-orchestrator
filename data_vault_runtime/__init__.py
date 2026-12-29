@@ -25,6 +25,11 @@ from data_vault_runtime.devops_pipeline import (
     validate_devops_manifest,
     validate_devops_pipeline,
 )
+from data_vault_runtime.verify_repair import (
+    load_rubric,
+    repair,
+    verify,
+)
 
 __version__ = "0.1.0"
 
@@ -46,8 +51,11 @@ __all__ = [
     "DevOpsPipelineSpec",
     "DevOpsValidationReport",
     "DevOpsViolation",
+    "load_rubric",
+    "repair",
     "run_devops_pipeline_benchmark",
     "validate_devops_manifest",
     "validate_devops_pipeline",
+    "verify",
     "__version__",
 ]
